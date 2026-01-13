@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
 class WebHookSender:
 
     def __init__(self, url=None):
@@ -18,30 +19,35 @@ class WebHookSender:
                 if len(message) >= 2000:
                     print("Mensagem muito grande, enviando chunk")
                     payload = {"content": chunk_message}
-                    response = requests.post(self.webhook_url, json=payload, timeout=60)
+                    response = requests.post(
+                        self.webhook_url, json=payload, timeout=60)
                     response.raise_for_status()
                     return True
                 else:
                     payload = {"content": message}
-                    response = requests.post(self.webhook_url, json=payload, timeout=60)
+                    response = requests.post(
+                        self.webhook_url, json=payload, timeout=60)
                     response.raise_for_status()
                     return True
             except Exception as e:
-                print(f"ERRO: {e}. Tentando novamente, tentativa: {attempt + 1}/{max_try}...")
+                print(
+                    f"ERRO: {e}. Tentando novamente, tentativa: {attempt + 1}/{max_try}...")
                 attempt += 1
                 if max_try > attempt:
                     time.sleep(delay)
         print("O erro persistiu, verifique a url do webhook e/ou reinicie o programa")
         return False
+
     def send_log_info(self, ip: str, command: str, analysis: str):
         message = (
             f"**----------------------------------------------------------------**\n"
             f"⚠️ **Alerta de comandos no Honeypot**\n\n"
             f"📍 **IP:** `{ip}`\n"
             f"💻 **Comando:** `{command}`\n"
-            f"🧠 **Análise dos Agente:**\n```{analysis}```\n"
+            f"🧠 **Análise do Agente:**\n```{analysis}```\n"
         )
         self.send_text(message)
+
     def send_logs_general(self, ip: str, port: int, timestamp: str, geo_info, analysis, abuse=None):
         message = (
             f"**----------------------------------------------------------------**\n"
@@ -50,14 +56,15 @@ class WebHookSender:
             f"📍 **IP: `{ip}:{port}`**\n"
             f"🕒 **Horário: {timestamp}**\n"
             f"🌎 **Informações de geolocalização do IP:\n** {geo_info}\n"
-#            f"🔐 **Reputação do IP [ {ip} ]\n** {abuse}\n"
+            #            f"🔐 **Reputação do IP [ {ip} ]\n** {abuse}\n"
             f"🧠 **Análise do Agente: **\n```{analysis}```\n "
 
         )
 #        if len(message) > 1900:
  #           message = message[:1897] + "...\n"
         self.send_text(message)
-    def send_log_file_upload(self, ip:str, file, timestamp:str, message:str):
+
+    def send_log_file_upload(self, ip: str, file, timestamp: str, message: str):
         message = (
             f"**----------------------------------------------------------------**\n"
             f"⚠️  **Alerta de UPLOAD de arquivo no Honeypot**\n\n"
@@ -77,6 +84,7 @@ class WebHookSender:
 
         )
         return self.send_text(message)
+
     def send_credentials(self, user, password, ip):
         message = (
             f"**----------------------------------------------------------------**\n"
